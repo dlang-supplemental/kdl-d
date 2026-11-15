@@ -1,5 +1,6 @@
 ifndef::env-github[:icons: font]
-:toc: preamble
+:toc: macro
+:toc-title:
 :toclevels: 2
 :sectanchors:
 
@@ -40,6 +41,15 @@ Native https://kdl.dev/[KDL] document language parser and writer for the D progr
 link:https://github.com/dlang-supplemental/kdl-d/issues[Report Bug] ·
 link:https://github.com/dlang-supplemental/kdl-d/issues[Request Feature]
 endif::[]
+
+++++
+<details>
+<summary>Table of Contents</summary>
+++++
+toc::[]
+++++
+</details>
+++++
 
 Package name on DUB: `kdl`.
 
