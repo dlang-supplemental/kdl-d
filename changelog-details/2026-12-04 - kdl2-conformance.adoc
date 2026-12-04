@@ -1,0 +1,9 @@
+= 2026-12-04
+
+== KDL 2 document suite
+
+`tests/conformance.d` reads `kdl-org/kdl` `tests/test_cases`. Files named `*_fail.kdl` must fail. Every other file must reprint the bytes in `expected_kdl`.
+
+The parser rejects disallowed literal code points, a digit immediately after a dotted-ident dot, a slashdash with no target, and an entry after a children block. Multiline strings drop the whitespace escape first, then dedent, then resolve the remaining escapes. Integers print from `BigInt`. Reals print the written significand with an explicit `E` sign.
+
+`dub build --config=conformance` uses the default collector. `--config=conformance-tgc` links `tgc` and embeds `gc:tgc`. Both configurations passed 338 cases locally. The suite files are cloned in CI; they are not vendored here.

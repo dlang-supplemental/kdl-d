@@ -33,7 +33,12 @@ enum KdlValueKind
 struct KdlValue
 {
 	KdlValueKind kind = KdlValueKind.null_;
+	/// True when a `(type)` annotation was present, including `("")`.
+	bool hasType;
 	string typeAnnotation;
+	/// Canonical decimal spelling for numbers (`11`, `1.0E+10`). Writer prefers this
+	/// over formatting `long` / `double`, so values outside IEEE range stay exact.
+	string spelling;
 	private Algebraic!(bool, long, double, string) _payload;
 
 	static KdlValue nullValue(string typeAnnotation = null)
@@ -53,22 +58,53 @@ struct KdlValue
 		return v;
 	}
 
-	static KdlValue fromInt(long n, string typeAnnotation = null)
+	static KdlValue fromInt(long n, string typeAnnotation = null, string spelling = null)
 	{
 		KdlValue v;
 		v.kind = KdlValueKind.int_;
 		v.typeAnnotation = typeAnnotation;
+		v.spelling = spelling;
 		v._payload = n;
 		return v;
 	}
 
-	static KdlValue fromFloat(double n, string typeAnnotation = null)
+	static KdlValue fromFloat(double n, string typeAnnotation = null, string spelling = null)
 	{
 		KdlValue v;
 		v.kind = KdlValueKind.float_;
 		v.typeAnnotation = typeAnnotation;
+		v.spelling = spelling;
 		v._payload = n;
 		return v;
+	}
+
+	/// Integer whose decimal spelling may not fit in `long`.
+	static KdlValue fromSpelledInt(string spelling, string typeAnnotation = null)
+	{
+		import std.conv : to;
+		long n = 0;
+		bool fit = true;
+		try
+			n = to!long(spelling);
+		catch (Exception)
+			fit = false;
+		auto v = fromInt(n, typeAnnotation, spelling);
+		if (!fit)
+			v._payload = 0L;
+		return v;
+	}
+
+	/// Decimal or exponent number. `double` is best-effort; `spelling` is authoritative.
+	static KdlValue fromSpelledFloat(string spelling, string typeAnnotation = null)
+	{
+		import std.conv : to;
+		double n = 0;
+		try
+			n = to!double(spelling);
+		catch (Exception)
+		{
+		}
+		return fromFloat(n, typeAnnotation, spelling);
 	}
 
 	static KdlValue fromString(string s, string typeAnnotation = null)
@@ -88,8 +124,18 @@ struct KdlValue
 	}
 	@property long asInt() const
 	{
+		import std.conv : to;
 		if (kind == KdlValueKind.int_)
+		{
+			if (spelling.length)
+			{
+				try
+					return to!long(spelling);
+				catch (Exception)
+					throw new Exception("value is not a number");
+			}
 			return _payload.get!long;
+		}
 		if (kind == KdlValueKind.float_)
 			return cast(long) _payload.get!double;
 		throw new Exception("value is not a number");
@@ -142,6 +188,8 @@ struct KdlProperty
 struct KdlNode
 {
 	string name;
+	/// True when a `(type)` annotation was present, including `("")`.
+	bool hasType;
 	string typeAnnotation;
 	KdlValue[] arguments;
 	KdlProperty[] properties;

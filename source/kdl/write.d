@@ -1,6 +1,6 @@
 module kdl.write;
 
-import std.algorithm : among, canFind;
+import std.algorithm : among, canFind, sort;
 import std.array : Appender, appender;
 import std.conv : to;
 import std.format : format;
@@ -12,6 +12,8 @@ import kdl.ast;
 string writeKdl(const KdlDocument doc, KdlVersion ver = KdlVersion.v2, bool pretty = true)
 {
 	auto buf = appender!string();
+	if (doc.nodes.length == 0)
+		return pretty ? "\n" : "";
 	foreach (i, ref node; doc.nodes)
 	{
 		writeNode(buf, node, ver, pretty, 0);
@@ -33,9 +35,9 @@ private void writeNode(ref Appender!string buf, const ref KdlNode node, KdlVersi
 	bool pretty, int indent)
 {
 	if (pretty)
-		foreach (i; 0 .. indent)
-			buf.put('\t');
-	if (node.typeAnnotation.length)
+		foreach (i; 0 .. indent * 4)
+			buf.put(' ');
+	if (node.hasType)
 	{
 		buf.put('(');
 		buf.put(formatIdent(node.typeAnnotation, ver));
@@ -47,7 +49,9 @@ private void writeNode(ref Appender!string buf, const ref KdlNode node, KdlVersi
 		buf.put(' ');
 		writeValue(buf, arg, ver);
 	}
-	foreach (ref prop; node.properties)
+	KdlProperty[] props = node.properties.dup;
+	sort!((a, b) => a.name < b.name)(props);
+	foreach (ref prop; props)
 	{
 		buf.put(' ');
 		buf.put(formatIdent(prop.name, ver));
@@ -68,15 +72,15 @@ private void writeNode(ref Appender!string buf, const ref KdlNode node, KdlVersi
 				buf.put("; ");
 		}
 		if (pretty)
-			foreach (i; 0 .. indent)
-				buf.put('\t');
+			foreach (i; 0 .. indent * 4)
+				buf.put(' ');
 		buf.put('}');
 	}
 }
 
 private void writeValue(ref Appender!string buf, const ref KdlValue value, KdlVersion ver)
 {
-	if (value.typeAnnotation.length)
+	if (value.hasType)
 	{
 		buf.put('(');
 		buf.put(formatIdent(value.typeAnnotation, ver));
@@ -94,9 +98,14 @@ private void writeValue(ref Appender!string buf, const ref KdlValue value, KdlVe
 			buf.put(value.asBool ? "#true" : "#false");
 		break;
 	case KdlValueKind.int_:
-		buf.put(value.asInt.to!string);
+		buf.put(value.spelling.length ? value.spelling : value.asInt.to!string);
 		break;
 	case KdlValueKind.float_:
+		if (value.spelling.length)
+		{
+			buf.put(value.spelling);
+			break;
+		}
 		auto f = value.asFloat;
 		if (isNaN(f))
 			buf.put(ver == KdlVersion.v1 ? "nan" : "#nan"); // v1 has no nan keyword; quote if needed
@@ -111,7 +120,7 @@ private void writeValue(ref Appender!string buf, const ref KdlValue value, KdlVe
 			buf.put(format("%.16g", f));
 		break;
 	case KdlValueKind.string_:
-		buf.put(formatString(value.asString, ver));
+		buf.put(formatIdent(value.asString, ver));
 		break;
 	}
 }

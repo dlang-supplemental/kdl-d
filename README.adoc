@@ -65,7 +65,8 @@ No prior DUB package shipped a dedicated KDL implementation for D (`newsdlang` d
 * Hybrid parse: prefer KDL 2.0, fall back to KDL 1.0; honor `/- kdl-version N`
 * Slashdash comments (`/-`), `//` and nested `/* */` comments
 * Writer with v1 or v2 keyword forms (`true` vs `#true`, …)
-* Zero dependencies beyond Phobos
+* KDL 2 document suite (`tests/conformance.d`)
+* Zero dependencies beyond Phobos. An optional `conformance-tgc` configuration links the tgc collector.
 
 == Usage
 
@@ -115,6 +116,18 @@ Or `dub.sdl`:
 ----
 dependency "kdl" version="~>0.1.0"
 ----
+
+== Conformance
+
+The official suite lives in `kdl-org/kdl` under `tests/test_cases`. This repository does not vendor those files.
+
+[source,bash]
+----
+dub build --config=conformance
+./kdl-conformance path/to/kdl/tests/test_cases
+----
+
+The same binary built with `--config=conformance-tgc` runs the suite on the tgc collector. That configuration expects a sibling checkout of `dlang-supplemental/tgc`.
 
 == Spec references
 

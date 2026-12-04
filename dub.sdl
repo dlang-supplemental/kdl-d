@@ -9,3 +9,23 @@ targetType "library"
 
 importPaths "source"
 sourcePaths "source"
+
+configuration "library" {
+	targetType "library"
+}
+
+configuration "conformance" {
+	targetType "executable"
+	targetName "kdl-conformance"
+	mainSourceFile "tests/conformance.d"
+	sourcePaths "source"
+}
+
+configuration "conformance-tgc" {
+	targetType "executable"
+	targetName "kdl-conformance-tgc"
+	mainSourceFile "tests/conformance.d"
+	sourcePaths "source"
+	dependency "tgc" path="../tgc"
+	versions "Tgc_default" "KdlUseTgc"
+}

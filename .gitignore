@@ -33,6 +33,8 @@ MEMORIES.md
 !dub.sdl
 !source/
 !source/**
+!tests/
+!tests/**
 !assets/
 !assets/**
 !changelog-details/

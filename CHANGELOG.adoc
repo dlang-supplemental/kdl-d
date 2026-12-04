@@ -1,5 +1,15 @@
 = Changelog
 
+== 2026-12-04
+
+=== KDL 2 document suite
+
+* The parser and writer pass the official KDL 2 `tests/test_cases` suite (338 documents).
+* Numbers keep their canonical spelling, including integers outside `long` and exponents such as `1.23E-1000`.
+* The writer prints the suite's canonical form: 4-space indent, sorted properties, bare identifiers when legal, and a trailing newline.
+* `conformance-tgc` runs that suite with the tgc collector. The library default remains the D runtime collector.
+* Detail: link:changelog-details/2026-12-04%20-%20kdl2-conformance.adoc[KDL 2 document suite].
+
 == 2026-11-15
 
 === README contents list
