@@ -35,6 +35,10 @@ MEMORIES.md
 !source/**
 !tests/
 !tests/**
+tests/**/*.exe
+tests/**/*.pdb
+tests/**/*.obj
+tests/**/*.lib
 !assets/
 !assets/**
 !changelog-details/
