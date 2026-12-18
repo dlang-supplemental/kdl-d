@@ -1,5 +1,12 @@
 = Changelog
 
+== 0.2.1 (2026-12-18)
+
+=== Remove local path dependency from root dub.sdl
+
+* Moved `conformance-tgc` (which depended on `tgc` via `path="../tgc"`) out of the root `dub.sdl` into standalone `tests/conformance-tgc/dub.sdl` so DUB consumers do not fail resolving `@tgc`.
+* Detail: link:changelog-details/2026-12-18%20-%20remove-path-dep-from-root-dub-0.2.1.adoc[Remove local path dependency from root dub.sdl].
+
 == 2026-12-04
 
 === KDL 2 document suite

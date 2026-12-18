@@ -1,0 +1,14 @@
+name "kdl-conformance-tgc"
+description "Official KDL 2 conformance suite runner with tgc collector"
+authors "amdphreak"
+license "BSL-1.0"
+
+targetType "executable"
+targetName "kdl-conformance-tgc"
+
+mainSourceFile "../conformance.d"
+sourceFiles "../conformance.d"
+
+dependency "kdl" path="../.."
+dependency "tgc" path="../../../tgc"
+versions "Tgc_default" "KdlUseTgc"

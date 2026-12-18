@@ -26,5 +26,5 @@ jobs:
       - name: Official KDL suite on tgc
         run: |
           git clone --depth 1 https://github.com/dlang-supplemental/tgc.git "${GITHUB_WORKSPACE}/../tgc"
-          dub build --config=conformance-tgc
-          ./kdl-conformance-tgc "$RUNNER_TEMP/kdl/tests/test_cases"
+          dub build --root=tests/conformance-tgc
+          ./tests/conformance-tgc/kdl-conformance-tgc "$RUNNER_TEMP/kdl/tests/test_cases"

@@ -1,0 +1,9 @@
+= Remove local path dependency from root dub.sdl (0.2.1)
+
+DUB resolves dependencies across all configurations of a root recipe when indexing or fetching a package from the registry. Because `configuration "conformance-tgc"` in `dub.sdl` declared `dependency "tgc" path="../tgc"`, downstream consumers of `kdl ~>0.2.0` failed in CI with `Error Unresolvable dependencies to package tgc`.
+
+== Changes
+
+* Removed `configuration "conformance-tgc"` from the root `dub.sdl`.
+* Added standalone `tests/conformance-tgc/dub.sdl` (not listed as a `subPackage`) referencing `kdl` at `../..` and `tgc` at `../../../tgc`.
+* Updated `.github/workflows/ci.yml` to build and run `./tests/conformance-tgc/kdl-conformance-tgc` via `--root=tests/conformance-tgc`.
