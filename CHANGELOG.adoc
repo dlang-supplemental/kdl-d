@@ -1,5 +1,7 @@
 = Changelog
 
+See also the link:https://dlang-supplemental.github.io/docs/home/changelog/[dlang-supplemental Docs Hub Changelog].
+
 == 0.2.1 (2026-12-18)
 
 === Remove local path dependency from root dub.sdl
